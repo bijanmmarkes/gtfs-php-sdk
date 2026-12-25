@@ -55,6 +55,19 @@ class GtfsArchiveContentTest extends TestCase
         self::assertFileDoesNotExist($folder . '/trips.txt');
     }
 
+    public function testTheFirstOfTwoFilesWithTheSameNameIsRead()
+    {
+        $this->zip(self::FILES + ['routez.txt' => "route_id,route_short_name\nR3,3\n"]);
+        // ZipArchive does not write the same name twice, so rename the second file afterwards.
+        $bytes = file_get_contents($this->path);
+        file_put_contents($this->path, str_replace('routez.txt', 'routes.txt', $bytes));
+
+        $this->archive = GtfsArchive::createFromPath($this->path);
+        $ids = array_map(fn ($route) => $route->getRouteId(), $this->archive->getRoutesFile()->getRoutes());
+
+        self::assertSame(['R1', 'R2'], array_values($ids));
+    }
+
     public function testQuotesAndBackslashesInAValue()
     {
         $this->zip(['routes.txt' => "route_id,route_short_name,route_long_name\n"
