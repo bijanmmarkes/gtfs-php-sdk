@@ -21,10 +21,10 @@ class GtfsStopTimesFile
         // Create an array which gives all stop_times for each stop.
         // This way we only need to loop once over all stop times, but memory usage will be a bit higher.
         foreach ($this->dataRows as $stopTime) {
-            if (!key_exists($stopTime->getStopId(), $this->stopTimesByStop)) {
-                $this->stopTimesByStop[$stopTime->getStopId()] = [];
+            if (!key_exists($stopTime->getStopId() ?? '', $this->stopTimesByStop)) {
+                $this->stopTimesByStop[$stopTime->getStopId() ?? ''] = [];
             }
-            $this->stopTimesByStop[$stopTime->getStopId()][] = $stopTime;
+            $this->stopTimesByStop[$stopTime->getStopId() ?? ''][] = $stopTime;
         }
     }
 

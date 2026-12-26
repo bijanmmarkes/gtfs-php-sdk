@@ -358,7 +358,16 @@ class GtfsArchive
         }
         // Extract the zip file and remove it.
         $extractionPath = substr($archiveFilePath, 0, strlen($archiveFilePath) - 4) . '/';
-        $zip->extractTo($extractionPath);
+        // One file at a time: from PHP 8.4.26 and 8.5.11, extracting all of them stops at the first damaged file.
+        // By name, so that the first of two files with the same name is read. Newer versions of PHP read the last one
+        // when they extract all files.
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if (!@$zip->extractTo($extractionPath, $name) && @$zip->getStream($name) === false) {
+                // The file cannot be opened at all (for example, it has a password). Every PHP version stops here.
+                break;
+            }
+        }
         $zip->close();
 
         if ($deleteArchive) {
